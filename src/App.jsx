@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { initializeApp } from 'firebase/app';
 import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from 'firebase/auth';
 import { getDatabase } from 'firebase/database'; // Realtime Database
-import { LogOut } from 'lucide-react';
+import { LogOut, Globe } from 'lucide-react';
 
 // Import services and components
 import { getDbPaths } from './services/firebase.js'; 
@@ -11,9 +11,13 @@ import Sidebar from './components/Sidebar.jsx';
 import AdminDashboard from './components/dashboards/AdminDashboard.jsx';
 import UserDashboardDisplay from './components/dashboards/UserDashboard.jsx';
 import DirectorDashboardDisplay from './components/dashboards/DirectorDashboard.jsx';
+import AgendaDashboard from './components/dashboards/AgendaDashboard.jsx';
+import ObjectivesDashboard from './components/dashboards/ObjectivesDashboard.jsx';
+import ActivityLogDashboard from './components/dashboards/ActivityLogDashboard.jsx';
+import StakeholderMapDashboard from './components/dashboards/StakeholderMapDashboard.jsx';
+import { TranslationProvider, useTranslation } from './context/TranslationContext.jsx'; // Import Context
 
-// Placeholder views (unchanged)
-const ObjectiveDashboard = () => <div className="ml-64 p-8 text-center text-gray-600">Objetivos Estratégicos CB View (Placeholder)</div>;
+// Placeholder views 
 const SectorDashboard = () => <div className="ml-64 p-8 text-center text-gray-600">Sector e Institución View (Placeholder)</div>;
 const PilarDashboard = () => <div className="ml-64 p-8 text-center text-gray-600">Pilar y Agenda View (Placeholder)</div>;
 const CondicionDashboard = () => <div className="ml-64 p-8 text-center text-gray-600">Condición e Instrumento View (Placeholder)</div>;
@@ -45,7 +49,8 @@ const getFirebaseConfig = () => {
 
 // --------------------------------------------------------
 
-export default function App() {
+function AppContent() {
+    const { t, toggleLanguage, language } = useTranslation();
     const [dbInstance, setDbInstance] = useState(null);
     const [authInstance, setAuthInstance] = useState(null);
     const [userId, setUserId] = useState(null);
@@ -77,7 +82,7 @@ export default function App() {
             console.log(`Firebase services initialized for project: ${config.projectId}`);
         } catch (error) {
             console.error("CRITICAL: Firebase initialization failed:", error);
-            setIsAuthReady(true); 
+            setIsAuthReady(true); // Ensure release even on init failure
             return;
         }
 
@@ -85,13 +90,15 @@ export default function App() {
         unsubscribe = onAuthStateChanged(auth, async (user) => {
             if (!user) {
                 // Attempt silent sign-in
-                if (initialAuthToken) {
-                    await signInWithCustomToken(auth, initialAuthToken).catch(e => {
-                        console.error("Custom token sign in failed, falling back to anonymous:", e);
-                        signInAnonymously(auth);
-                    });
-                } else {
-                    await signInAnonymously(auth);
+                try {
+                    if (initialAuthToken) {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                } catch (e) {
+                    // Log the error but do not block state update
+                    console.error("Silent sign-in (custom/anonymous) failed:", e);
                 }
             }
             setUserId(auth.currentUser?.uid || 'anonymous');
@@ -136,12 +143,18 @@ export default function App() {
         switch (activeView) {
             case 'policy_data':
                 return <AdminDashboard userId={userId} db={dbInstance} />;
+            case 'activity_log': 
+                return <ActivityLogDashboard />; 
+            case 'stakeholder_map': 
+                return <StakeholderMapDashboard db={dbInstance} />;
+            case 'objectivos': 
+                return <ObjectivesDashboard db={dbInstance} />;
+            case 'agenda_view': 
+                return <AgendaDashboard db={dbInstance} />;
             case 'resumen':
                 return <UserDashboardDisplay db={dbInstance} />;
             case 'logros':
                 return <DirectorDashboardDisplay db={dbInstance} />;
-            case 'objectivos':
-                return <ObjectiveDashboard />;
             case 'sector':
                 return <SectorDashboard />;
             case 'pilar':
@@ -196,18 +209,36 @@ export default function App() {
 
     return (
         <div className="font-sans min-h-screen bg-gray-50">
+            {/* Language Toggle Button (Always visible) */}
+            <button
+                onClick={toggleLanguage}
+                className={`fixed top-4 ${role ? 'right-28' : 'right-4'} z-50 p-2 bg-gray-800 text-white rounded-full shadow-lg hover:bg-gray-600 transition duration-300 flex items-center text-sm`}
+                title={language === 'es' ? 'Change to English' : 'Cambiar a Español'}
+            >
+                <Globe className="w-4 h-4 mr-1" />
+                {language === 'es' ? 'EN' : 'ES'}
+            </button>
+            
             {/* Logout Button */}
             {role && (
                 <button
                     onClick={handleLogout}
                     className="fixed top-4 right-4 z-50 p-2 bg-gray-800 text-white rounded-full shadow-lg hover:bg-gray-600 transition duration-300 flex items-center text-sm"
-                    title="Logout / Change Role"
+                    title={t('button.logout')}
                 >
                     <LogOut className="w-4 h-4 mr-1" />
-                    Logout
+                    {t('button.logout')}
                 </button>
             )}
             {renderContent()}
         </div>
+    );
+}
+
+export default function App() {
+    return (
+        <TranslationProvider>
+            <AppContent />
+        </TranslationProvider>
     );
 }

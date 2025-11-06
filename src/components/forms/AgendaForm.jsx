@@ -4,7 +4,7 @@ import { Calendar, X } from 'lucide-react';
 import CardTitle from '../ui/CardTitle.jsx';
 import InputField from '../ui/InputField.jsx';
 import SelectField from '../ui/SelectField.jsx';
-import { INITIAL_AGENDA_STATE, PILAR_OPTIONS, TIPO_DE_ACTO_OPTIONS, SECTOR_OPTIONS, CONDICION_OPTIONS, AGENDA_OPTIONS } from '../../utils/constants.js';
+import { INITIAL_AGENDA_STATE, PILAR_OPTIONS, TIPO_DE_ACTO_OPTIONS, SECTOR_OPTIONS, CONDICION_OPTIONS, AGENDA_OPTIONS, ANO_OPTIONS, ALL_YEAR_FILTER } from '../../utils/constants.js'; // IMPORT ANO_OPTIONS, ALL_YEAR_FILTER
 import { getDbPaths } from '../../services/firebase.js'; 
 
 // AgendaForm now receives 'db', 'mode', 'initialData', and 'onClose' as props
@@ -88,6 +88,17 @@ const AgendaForm = ({ userId, db, mode = 'add', initialData = null, onClose }) =
                 <div className="grid grid-cols-2 gap-4"> 
                     <SelectField label="Condición" name="condicion" options={CONDICION_OPTIONS} value={formData.condicion} onChange={handleChange} />
                     <SelectField label="Agenda" name="agenda" options={AGENDA_OPTIONS} value={formData.agenda} onChange={handleChange} />
+                </div>
+
+                {/* ADDED: Year Selection Field */}
+                <div className="grid grid-cols-2 gap-4"> 
+                    <SelectField 
+                        label="Año" 
+                        name="ano" 
+                        options={ANO_OPTIONS.filter(opt => opt !== ALL_YEAR_FILTER)} 
+                        value={formData.ano} 
+                        onChange={handleChange} 
+                    />
                 </div>
 
                 <InputField label="Ayuda Memoria (URL)" name="ayudaMemoria" type="url" value={formData.ayudaMemoria} onChange={handleChange} required={false} />

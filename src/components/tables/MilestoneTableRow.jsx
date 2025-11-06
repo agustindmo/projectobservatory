@@ -17,8 +17,24 @@ const MilestoneTableRow = ({ item, onEdit, onDelete }) => {
             <td className="px-6 py-2 text-sm text-gray-500">{item.ano}</td>
             <td className="px-6 py-2 text-sm text-green-700 font-semibold">{formatCurrency(item.ahorro)}</td>
             
+            {/* ADDED: Link column (always visible link/text) */}
+            <td className="px-6 py-2 text-sm text-gray-500 truncate max-w-[150px]">
+                {item.archivo ? (
+                    <a 
+                        href={item.archivo} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="text-blue-600 hover:text-blue-900 transition"
+                        title="View File Link"
+                    >
+                        View Link
+                    </a>
+                ) : 'N/A'}
+            </td>
+
+            {/* Actions column (retains edit/delete icons) */}
             <td className="px-6 py-2 whitespace-nowrap text-right text-sm font-medium">
-                <div className="flex space-x-2">
+                <div className="flex space-x-2 justify-end">
                     <button
                         onClick={onEdit}
                         className="text-amber-600 hover:text-amber-900 p-1 rounded-full hover:bg-gray-200 transition"
@@ -27,24 +43,12 @@ const MilestoneTableRow = ({ item, onEdit, onDelete }) => {
                         <Edit className="w-4 h-4" />
                     </button>
                     <button
-                        // The onDelete prop correctly calls the RTDB remove function from PolicyTable.jsx
                         onClick={onDelete}
                         className="text-red-600 hover:text-red-900 p-1 rounded-full hover:bg-gray-200 transition"
                         title="Delete Record"
                     >
                         <Trash2 className="w-4 h-4" />
                     </button>
-                    {item.archivo && (
-                        <a 
-                            href={item.archivo} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="text-blue-600 hover:text-blue-900 p-1 rounded-full hover:bg-gray-200 transition"
-                            title="View File Link"
-                        >
-                            <Link className="w-4 h-4" />
-                        </a>
-                    )}
                 </div>
             </td>
         </tr>

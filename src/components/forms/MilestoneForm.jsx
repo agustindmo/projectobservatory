@@ -1,10 +1,12 @@
-import React, { useState } from 'react'; // NOTE: Ensure React is imported
+// src/components/forms/MilestoneForm.jsx
+
+import React, { useState } from 'react'; 
 import { ref, set, push, serverTimestamp } from 'firebase/database'; // Realtime DB Imports
 import { CheckCircle, X } from 'lucide-react';
 import CardTitle from '../ui/CardTitle.jsx';
 import InputField from '../ui/InputField.jsx';
 import SelectField from '../ui/SelectField.jsx';
-import { INITIAL_MILESTONE_STATE, AMBITO_OPTIONS, TIPO_DE_ACTO_MILESTONES_OPTIONS, ANO_OPTIONS } from '../../utils/constants.js';
+import { INITIAL_MILESTONE_STATE, AMBITO_OPTIONS, TIPO_DE_ACTO_MILESTONES_OPTIONS, ANO_OPTIONS, ALL_YEAR_FILTER } from '../../utils/constants.js';
 import { getDbPaths } from '../../services/firebase.js'; 
 
 // MilestoneForm now receives 'db', 'mode', 'initialData', and 'onClose' as props
@@ -78,22 +80,31 @@ const MilestoneForm = ({ userId, db, mode = 'add', initialData = null, onClose }
             </div>
             
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                <InputField label="Nombre" name="nombre" value={formData.nombre} onChange={handleChange} />
-                <InputField label="OKRs" name="OKRs" value={formData.OKRs} onChange={handleChange} rows={2} />
+                {/* Applied defensive string conversion to all input fields to prevent crashes when a value is null/undefined/0 */}
+                <InputField label="Nombre" name="nombre" value={String(formData.nombre ?? '')} onChange={handleChange} />
+                <InputField label="OKRs" name="OKRs" value={String(formData.OKRs ?? '')} onChange={handleChange} rows={2} />
 
                 <div className="grid grid-cols-2 gap-4">
-                    <InputField label="Institución" name="institucion" value={formData.institucion} onChange={handleChange} />
+                    <InputField label="Institución" name="institucion" value={String(formData.institucion ?? '')} onChange={handleChange} />
                     <SelectField label="Ámbito" name="ambito" options={AMBITO_OPTIONS} value={formData.ambito} onChange={handleChange} />
                 </div>
                 
                 <SelectField label="Tipo de Acto" name="tipoDeActo" options={TIPO_DE_ACTO_MILESTONES_OPTIONS} value={formData.tipoDeActo} onChange={handleChange} />
                 
                 <div className="grid grid-cols-2 gap-4">
-                    <SelectField label="Año" name="ano" options={ANO_OPTIONS} value={formData.ano} onChange={handleChange} />
-                    <InputField label="Ahorro ($)" name="ahorro" type="number" value={formData.ahorro} onChange={handleChange} />
+                    <SelectField label="Año" name="ano" options={ANO_OPTIONS.filter(opt => opt !== ALL_YEAR_FILTER)} value={formData.ano} onChange={handleChange} />
+                    {/* CRITICAL: Use String(value ?? '') for the number input to prevent React crash */}
+                    <InputField 
+                        label="Ahorro ($)" 
+                        name="ahorro" 
+                        type="number" 
+                        value={String(formData.ahorro ?? '')} 
+                        onChange={handleChange} 
+                    />
                 </div>
 
-                <InputField label="Archivo (URL)" name="archivo" type="url" value={formData.archivo} onChange={handleChange} required={false} />
+                {/* CONFIRMED: Archivo field is present in the form */}
+                <InputField label="Archivo (URL)" name="archivo" type="url" value={String(formData.archivo ?? '')} onChange={handleChange} required={false} />
 
                 <button
                     type="submit"

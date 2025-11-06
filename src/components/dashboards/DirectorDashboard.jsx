@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Briefcase, BarChart2, DollarSign, LayoutList, Loader2, CheckCircle } from 'lucide-react';
 import CardTitle from '../ui/CardTitle.jsx';
+import SelectField from '../ui/SelectField.jsx'; // Import SelectField for the filter
 import { getDbPaths } from '../../services/firebase.js';
+import { ANO_OPTIONS, ALL_YEAR_FILTER } from '../../utils/constants.js'; // Import year options
 // CRITICAL CHANGE: Use Realtime DB imports
 import { ref, onValue } from 'firebase/database'; 
 
@@ -69,6 +71,8 @@ const PieChartMock = ({ data }) => {
 const DirectorDashboardDisplay = ({ db }) => { 
     const [milestones, setMilestones] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
+    // NEW: State for year filtering, defaults to 'All'
+    const [yearFilter, setYearFilter] = useState(ALL_YEAR_FILTER); 
 
     // Helper to convert Realtime DB snapshot object to an array
     const snapshotToArray = (snapshot) => {
@@ -96,6 +100,7 @@ const DirectorDashboardDisplay = ({ db }) => {
                     ambito: data.ambito || 'N/A',
                     institucion: data.institucion || 'N/A',
                     nombre: data.nombre || 'Untitled Milestone',
+                    ano: data.ano?.toString() || 'N/A', // Ensure 'ano' is a string for consistent filtering
                 }));
                 setMilestones(fetchedMilestones);
                 setIsLoading(false);
@@ -113,7 +118,12 @@ const DirectorDashboardDisplay = ({ db }) => {
 
     // 2. Data Processing and Aggregation (useMemo for optimization)
     const { totalCount, totalAhorro, tipoDeActoCounts, ambitoCounts, institutionCounts, nombreList } = useMemo(() => {
-        if (milestones.length === 0) {
+        // Apply filter here
+        const filteredMilestones = yearFilter === ALL_YEAR_FILTER
+            ? milestones
+            : milestones.filter(item => item.ano === yearFilter);
+
+        if (filteredMilestones.length === 0) {
             return { totalCount: 0, totalAhorro: 0, tipoDeActoCounts: {}, ambitoCounts: {}, institutionCounts: {}, nombreList: [] };
         }
 
@@ -123,7 +133,7 @@ const DirectorDashboardDisplay = ({ db }) => {
         const institutionCounts = {};
         const nombreList = [];
 
-        milestones.forEach(item => {
+        filteredMilestones.forEach(item => {
             totalAhorro += item.ahorro;
             tipoDeActoCounts[item.tipoDeActo] = (tipoDeActoCounts[item.tipoDeActo] || 0) + 1;
             ambitoCounts[item.ambito] = (ambitoCounts[item.ambito] || 0) + 1;
@@ -132,14 +142,14 @@ const DirectorDashboardDisplay = ({ db }) => {
         });
 
         return {
-            totalCount: milestones.length,
+            totalCount: filteredMilestones.length,
             totalAhorro,
             tipoDeActoCounts,
             ambitoCounts,
             institutionCounts,
             nombreList,
         };
-    }, [milestones]);
+    }, [milestones, yearFilter]); // Recalculate when milestones or filter changes
     
     // Format currency
     const formattedAhorro = new Intl.NumberFormat('en-US', { 
@@ -177,12 +187,23 @@ const DirectorDashboardDisplay = ({ db }) => {
                 </h1>
             </header>
 
+            {/* NEW: Filter Section */}
+            <div className="mb-6 p-4 bg-white rounded-xl shadow max-w-xs">
+                <SelectField 
+                    label="Filter by Year" 
+                    name="yearFilter" 
+                    options={ANO_OPTIONS} 
+                    value={yearFilter} 
+                    onChange={(e) => setYearFilter(e.target.value)} 
+                />
+            </div>
+
             {/* General Metrics & Totals */}
             <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8">
                 {/* Total Counter Card */}
                 <DashboardMetric 
                     value={totalCount} 
-                    label="Total Milestones (Logros)" 
+                    label={`Total Milestones (${yearFilter})`} // Update label dynamically
                     color="text-gray-700"
                     icon={LayoutList}
                 />
@@ -190,7 +211,7 @@ const DirectorDashboardDisplay = ({ db }) => {
                 {/* Total Ahorro Card */}
                 <DashboardMetric 
                     value={formattedAhorro} 
-                    label="Total Ahorro (USD)" 
+                    label={`Total Ahorro (USD) (${yearFilter})`} // Update label dynamically
                     color="text-green-600"
                     icon={DollarSign}
                 />

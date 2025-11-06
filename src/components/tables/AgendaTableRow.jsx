@@ -17,6 +17,7 @@ const AgendaTableRow = ({ item, onEdit, onDelete }) => {
                 </span>
             </td>
             <td className="px-6 py-2 text-sm text-gray-500">{item.agenda}</td>
+            <td className="px-6 py-2 text-sm text-gray-500">{item.ano}</td> {/* ADDED: Year column */}
             
             <td className="px-6 py-2 whitespace-nowrap text-right text-sm font-medium">
                 <div className="flex space-x-2">

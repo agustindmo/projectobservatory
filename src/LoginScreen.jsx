@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import { LogIn, Database } from 'lucide-react';
+import { useTranslation } from './context/TranslationContext.jsx'; // Import useTranslation
+
+// Assuming your logo is accessible at the public root (e.g., /logo.png)
+const LOGO_URL = '/logo.png'; 
 
 const LoginScreen = ({ setRole, isAuthReady }) => {
+    const { t } = useTranslation(); // Use the translation hook
     const [selectedRole, setSelectedRole] = useState('user');
     const [isLoading, setIsLoading] = useState(false);
 
@@ -21,27 +26,33 @@ const LoginScreen = ({ setRole, isAuthReady }) => {
     return (
         <div className="flex items-center justify-center min-h-screen bg-gray-50 p-4">
             <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-2xl border border-gray-100">
+                
                 <div className="flex justify-center mb-6">
-                    <Database className="w-12 h-12 text-amber-600" />
+                    <img 
+                        src={LOGO_URL} 
+                        alt="Project Observatory Logo" 
+                        className="h-32 w-auto" 
+                    />
                 </div>
+                
                 <h1 className="text-3xl font-extrabold text-center text-gray-800 mb-6">
-                    Multi-Role Dashboard
+                    {t('login.title')} {/* TRANSLATED */}
                 </h1>
                 <p className="text-center text-sm text-gray-500 mb-8">
-                    Select your role to view the respective dashboard.
+                    {t('login.subtitle')} {/* TRANSLATED */}
                 </p>
 
                 <form onSubmit={handleLogin} className="space-y-6">
                     <div className="space-y-4">
-                        <label className="block text-sm font-medium text-gray-700">Login Role</label>
+                        <label className="block text-sm font-medium text-gray-700">{t('login.role_label')}</label> {/* TRANSLATED */}
                         <select
                             value={selectedRole}
                             onChange={(e) => setSelectedRole(e.target.value)}
                             className="block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-amber-500 focus:border-amber-500 transition duration-150 ease-in-out bg-white text-gray-700"
                         >
-                            <option value="admin">Admin (Data Entry)</option>
-                            <option value="user">User (Summary Dashboard)</option>
-                            <option value="director">Director (Achievements Dashboard)</option>
+                            <option value="admin">{t('role.admin')}</option> {/* TRANSLATED */}
+                            <option value="user">{t('role.user')}</option> {/* TRANSLATED */}
+                            <option value="director">{t('role.director')}</option> {/* TRANSLATED */}
                         </select>
                     </div>
 
@@ -59,13 +70,13 @@ const LoginScreen = ({ setRole, isAuthReady }) => {
                         ) : (
                             <LogIn className="w-5 h-5 mr-2" />
                         )}
-                        {isAuthReady ? 'Sign In' : 'Initializing...'}
+                        {isAuthReady ? t('button.signin') : t('button.initializing')} {/* TRANSLATED */}
                     </button>
                 </form>
 
                 {!isAuthReady && (
                     <p className="mt-4 text-center text-xs text-red-500">
-                        Please wait while the database connection initializes.
+                        {t('error.auth_wait')} {/* TRANSLATED */}
                     </p>
                 )}
             </div>

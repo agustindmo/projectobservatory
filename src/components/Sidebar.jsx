@@ -1,20 +1,39 @@
 import React from 'react';
-import { ChevronRight, BarChart2, Briefcase, LayoutGrid, Plus, Bookmark, Database } from 'lucide-react';
+import { ChevronRight, BarChart2, Briefcase, LayoutGrid, Plus, Bookmark, Database, Calendar, Target, Users, Clock } from 'lucide-react'; // Added Users (Stakeholder) and Clock
 
 const Sidebar = ({ activeView, setActiveView, isDashboard, role }) => {
-    // Defines the links in the sidebar
-    const NAV_ITEMS = [
-        // Updated: Dedicated entry for Policy Data (was 'data_entry')
-        ...(role === 'admin' ? [{ id: 'policy_data', label: 'Policy Data', icon: Database, requiredRole: ['admin'] }] : []),
-        
-        // Standard data views (visible to Admin and Director)
+    // Define core views accessible to both Admin and Director
+    const commonViews = [
         { id: 'resumen', label: 'Resumen', icon: BarChart2, requiredRole: ['admin', 'director'] }, 
         { id: 'logros', label: 'Logros', icon: Briefcase, requiredRole: ['admin', 'director'] },
-        { id: 'objectivos', label: 'Objetivos Estratégicos CB', icon: BarChart2, requiredRole: ['admin'] },
-        { id: 'sector', label: 'Sector e Institución', icon: LayoutGrid, requiredRole: ['admin'] },
-        { id: 'pilar', label: 'Pilar y Agenda', icon: Plus, requiredRole: ['admin'] },
-        { id: 'condicion', label: 'Condición e Instrumento', icon: Bookmark, requiredRole: ['admin'] },
+        { id: 'objectivos', label: 'Objectives', icon: Target, requiredRole: ['admin', 'director'] },
+        // NEW: Stakeholder Map - Visible to Admin and Director
+        { id: 'stakeholder_map', label: 'Stakeholder Map', icon: Users, requiredRole: ['admin', 'director'] },
     ];
+
+    // Define Admin-specific views (always at the start)
+    const adminOnlyViews = [
+        { id: 'policy_data', label: 'Policy Data', icon: Database, requiredRole: ['admin'] },
+        // NEW: Activity Log - Visible to Admin Only
+        { id: 'activity_log', label: 'Activity Log', icon: Clock, requiredRole: ['admin'] },
+    ];
+
+    // Agenda View - positioned at the end
+    const agendaView = [
+        { id: 'agenda_view', label: 'Agenda', icon: Calendar, requiredRole: ['admin', 'director'] }
+    ];
+
+    // Defines the links in the sidebar by concatenating arrays based on role
+    const NAV_ITEMS = [
+        // 1. Admin only views (Policy Data, Activity Log)
+        ...(role === 'admin' ? adminOnlyViews : []),
+        
+        // 2. Common views (Resumen, Logros, Objectives, Stakeholder Map)
+        ...commonViews,
+
+        // 3. Agenda View (appears last)
+        ...agendaView,
+    ].filter(item => item.requiredRole.includes(role)); // Final filter ensures only relevant items are shown
     
     // We only show the sidebar if the user is not on the Admin Form view
     if (!isDashboard) return null;
@@ -24,11 +43,11 @@ const Sidebar = ({ activeView, setActiveView, isDashboard, role }) => {
         switch(id) {
             case 'resumen': return BarChart2;
             case 'logros': return Briefcase;
-            case 'objectivos': return BarChart2;
-            case 'sector': return LayoutGrid;
-            case 'pilar': return Plus;
-            case 'condicion': return Bookmark;
-            case 'policy_data': return Database; // Use Database icon for Policy Data
+            case 'objectivos': return Target;
+            case 'policy_data': return Database; 
+            case 'agenda_view': return Calendar;
+            case 'stakeholder_map': return Users; // New case
+            case 'activity_log': return Clock;    // New case
             default: return BarChart2;
         }
     }
